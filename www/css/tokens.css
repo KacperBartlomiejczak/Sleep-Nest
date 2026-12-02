@@ -1,0 +1,81 @@
+/* Copied by hand from ../../tokens.ts (source of truth). Keep in sync. */
+:root {
+  /* brand */
+  --brand-midnight: #1B1842;
+  --brand-violet: #6C5CE7;
+  --brand-lavender: #EAE6FF;
+  --brand-lilac: #B8ADEE;
+  --brand-plum: #342C58;
+  --brand-dawn: #E8B9A7;
+  --brand-dawn-deep: #8A514A;
+
+  /* board areas: reuse sleepStage colours */
+  --area-materac: #69AFC0;
+  --area-backend: #E6A36F;
+  --area-mobile: #A78BFA;
+
+  /* dark theme (default) */
+  --bg: #171329;
+  --bg-secondary: #1B1842;
+  --surface: #25203D;
+  --surface-elevated: #302A49;
+  --surface-sunken: #141123;
+  --surface-selected: #3B3262;
+  --text-primary: #F8F5FF;
+  --text-secondary: #C5BDD9;
+  --text-tertiary: #A49ABF;
+  --text-on-accent: #FFFFFF;
+  --accent: #9A8AF5;
+  --accent-soft: #342C58;
+  --dawn: #E8B9A7;
+  --border: #403858;
+  --divider: #342E4A;
+
+  /* spacing */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px;
+
+  /* radii */
+  --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px;
+  --radius-lg: 24px; --radius-xl: 32px; --radius-pill: 999px;
+
+  /* type */
+  --font-display: "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito Sans", system-ui, sans-serif;
+
+  /* elevation (level2) */
+  --shadow: 0 4px 12px rgba(23, 19, 41, 0.10);
+
+  /* motion */
+  --duration-standard: 220ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --area-materac: #2F7586;
+    --area-backend: #9A5B24;
+    --area-mobile: #5948D6;
+
+    --bg: #F8F6F2;
+    --bg-secondary: #F0ECF3;
+    --surface: #FFFFFF;
+    --surface-elevated: #FFFFFF;
+    --surface-sunken: #EDE8F0;
+    --surface-selected: #EAE6FF;
+    --text-primary: #302A49;
+    --text-secondary: #514A65;
+    --text-tertiary: #6D657E;
+    --text-on-accent: #FFFFFF;
+    --accent: #5948D6;
+    --accent-soft: #EAE6FF;
+    --dawn: #8A514A;
+    --border: #E3DDEB;
+    --divider: #E3DDEB;
+
+    color-scheme: light;
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "brand": "Sleep Nest",
+  "tagline": "Twoje gniazdo spokojnego snu",
+  "brief": "Aplikacja pomagająca lepiej spać, tworzona przez zespół Sleep Nest. Ma być spokojna, bezpieczna i przyjazna — nocna, ale nie mroczna.",
+  "adjectives": [
+    "spokojna",
+    "bezpieczna",
+    "przyjazna",
+    "nocna"
+  ],
+  "criteria": "Sukces: czytelne przy 16 px, działa w jednym kolorze, unika kliszy księżyc + gwiazdki + Zzz, łączy sen i gniazdo w jednym znaku.",
+  "industry": "consumer-app",
+  "nav": [
+    "Jak to działa",
+    "Zespół",
+    "Pobierz"
+  ],
+  "brand_color": "#7259E8",
+  "greyscale": false,
+  "designer": "Sleep Nest",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Księżyc w gnieździe",
+      "symbol": "sleepnest-symbol.svg",
+      "lockup": "sleepnest-horizontal.svg",
+      "symbol_on_tile": "sleepnest-symbol-small-on-dark.svg",
+      "lockup_on_dark": "sleepnest-horizontal-on-dark.svg",
+      "idea": "Gniazdo w kształcie półksiężyca kołysze mały księżyc — bezpieczny sen.",
+      "rationale": [
+        "Jeden kształt łączy obie części nazwy: sleep (księżyc) i nest (gniazdo)",
+        "Zbudowany wyłącznie z łuków okręgów — spokojny i miękki jak kołysanie",
+        "Osobna, pogrubiona wersja do favicon i ikony aplikacji"
+      ]
+    }
+  ],
+  "recommendation": "Księżyc w gnieździe — granat nocy (#1C1A4A) i fiolet snu (#7259E8), z poświatą (#EEE8FF) na ciemnym tle.",
+  "next_steps": [
+    "Wstawić favicon i ikony z folderu web/ do aplikacji",
+    "Używać plików SVG zgodnie z instrukcją (GUIDELINES.md)",
+    "Przed publicznym użyciem sprawdzić znaki towarowe"
+  ],
+  "tile_color": "#1C1A4A"
+}

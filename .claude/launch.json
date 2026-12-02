@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "www", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8040", "-d", "www"], "port": 8040 }
+  ]
+}

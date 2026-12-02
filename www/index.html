@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleep Nest — zespół 04</title>
+  <meta name="description" content="Sleep Nest — inteligentny materac. Plan pracy, harmonogram i podział zadań zespołu 04, Programowanie Zespołowe 2026/27, UMK.">
+  <link rel="icon" href="img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#171329">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a href="#" class="topbar__logo" aria-label="Sleep Nest — początek strony">
+        <picture>
+          <source srcset="img/sleepnest-horizontal.svg" media="(prefers-color-scheme: light)">
+          <img src="img/sleepnest-horizontal-on-dark.svg" alt="Sleep Nest" height="32">
+        </picture>
+      </a>
+      <nav aria-label="Sekcje strony">
+        <a href="#projekt">Projekt</a>
+        <a href="#zespol">Zespół</a>
+        <a href="#harmonogram">Harmonogram</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero__inner">
+        <p class="eyebrow">Programowanie Zespołowe 2026/27 · Zespół 04</p>
+        <h1>Inteligentny materac, który pomaga zrozumieć Twój sen</h1>
+        <p class="lead">Sleep Nest łączy materac z czujnikami, backend i aplikację mobilną. Rano dostajesz jasne podsumowanie nocy — bez ocen i poczucia winy.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#zespol">Poznaj zespół</a>
+          <a class="btn btn--ghost" href="#harmonogram">Harmonogram</a>
+        </div>
+      </div>
+      <div class="hero__moon" aria-hidden="true"></div>
+    </section>
+
+    <section id="projekt" class="section">
+      <div class="wrap">
+        <h2>O projekcie</h2>
+        <p class="section__intro">System składa się z trzech części, które rozwijamy równolegle.</p>
+        <ol class="flow">
+          <li class="flow__step">
+            <span class="tag tag--materac">Materac</span>
+            <h3>Czujniki w materacu</h3>
+            <p>Zbierają dane o śnie i wysyłają je na backend.</p>
+            <p class="todo">TODO: rodzaj czujników i mikrokontroler.</p>
+          </li>
+          <li class="flow__step">
+            <span class="tag tag--backend">Backend</span>
+            <h3>Serwer</h3>
+            <p>Odbiera, zapisuje i przetwarza pomiary z materaca.</p>
+            <p class="todo">TODO: technologia i baza danych.</p>
+          </li>
+          <li class="flow__step">
+            <span class="tag tag--mobile">Mobile</span>
+            <h3>Aplikacja Sleep Nest</h3>
+            <p>React Native + Expo, iOS i Android. Pokazuje wynik snu, fazy snu i trendy w zrozumiały sposób.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="zespol" class="section section--alt">
+      <div class="wrap">
+        <h2>Zespół</h2>
+        <p class="section__intro">Pięć osób, trzy obszary.</p>
+        <ul class="team">
+          <li class="person" data-person="Kacper">
+            <span class="avatar tag--mobile" aria-hidden="true">K</span>
+            <h3>Kacper</h3>
+            <p class="person__role">Lider zespołu · aplikacja mobilna</p>
+            <p class="person__desc">Koordynuje pracę zespołu i harmonogram, projektuje wygląd aplikacji Sleep Nest i rozwija jej ekrany.</p>
+          </li>
+          <li class="person" data-person="Daniel">
+            <span class="avatar tag--mobile" aria-hidden="true">D</span>
+            <h3>Daniel</h3>
+            <p class="person__role">Aplikacja mobilna</p>
+            <p class="person__desc">Rozwija aplikację mobilną: ekrany, nawigację i wyświetlanie danych o śnie pobranych z backendu.</p>
+          </li>
+          <li class="person" data-person="Mikołaj">
+            <span class="avatar tag--backend" aria-hidden="true">M</span>
+            <h3>Mikołaj</h3>
+            <p class="person__role">Backend</p>
+            <p class="person__desc">Projektuje i rozwija serwer: odbiór danych z materaca, API dla aplikacji i bazę danych.</p>
+          </li>
+          <li class="person" data-person="Wiktor">
+            <span class="avatar tag--backend" aria-hidden="true">W</span>
+            <h3>Wiktor</h3>
+            <p class="person__role">Backend</p>
+            <p class="person__desc">Rozwija backend: przetwarzanie pomiarów, analizę snu i przygotowanie danych dla aplikacji.</p>
+          </li>
+          <li class="person" data-person="Patryk">
+            <span class="avatar tag--materac" aria-hidden="true">P</span>
+            <h3>Patryk</h3>
+            <p class="person__role">Hardware (materac)</p>
+            <p class="person__desc">Buduje materac z czujnikami i przygotowuje format danych wysyłanych na backend.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="harmonogram" class="section">
+      <div class="wrap">
+        <h2>Harmonogram</h2>
+        <p class="section__intro">Terminy przedmiotu oraz etapy prac zespołu.</p>
+        <ol class="timeline">
+          <li class="timeline__item is-past"><time>03.11.2026</time><p>Spotkanie organizacyjne, zawiązanie zespołów</p></li>
+          <li class="timeline__item is-past"><time>10.11.2026</time><p>Nawiązanie kontaktu z opiekunem</p></li>
+          <li class="timeline__item is-key"><time>11.12.2026</time><p>Plan pracy, harmonogram i podział zadań na stronie WWW</p></li>
+          <li class="timeline__item is-team"><time>TODO</time><p>Etap zespołu: prototyp — materac wysyła dane → backend → aplikacja <span class="todo">(TODO: termin)</span></p></li>
+          <li class="timeline__item"><time>08.02.2027</time><p>Raport semestralny dla koordynatora</p></li>
+          <li class="timeline__item"><time>15–18.02.2027</time><p>Ocena semestralna, spotkania z koordynatorem</p></li>
+          <li class="timeline__item is-team"><time>TODO</time><p>Etap zespołu: pełna wersja systemu i testy <span class="todo">(TODO: termin)</span></p></li>
+          <li class="timeline__item"><time>17.05.2027</time><p>Decyzja opiekuna o dopuszczeniu do publicznej prezentacji</p></li>
+          <li class="timeline__item"><time>24.05.2027</time><p>Zakończenie prac, pełna dokumentacja na stronie WWW</p></li>
+          <li class="timeline__item"><time>24–25.05.2027</time><p>Próby prezentacji</p></li>
+          <li class="timeline__item is-key"><time>26.05.2027</time><p>Publiczna prezentacja projektu</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p><strong>Sleep Nest</strong> · Zespół 04</p>
+      <p>Programowanie Zespołowe 2026/27 · Wydział Matematyki i Informatyki UMK</p>
+      <p>Opiekun: Szymon Derkowski (PayPo)</p>
+    </div>
+  </footer>
+
+</body>
+</html>
