@@ -5,7 +5,7 @@ export default function Screen() {
   const { t } = useTranslation();
   return (
     <View className="flex-1 items-center justify-center">
-      <Text>{t("tabs.mattress")}</Text>
+      <Text accessibilityRole="header">{t("tabs.mattress")}</Text>
     </View>
   );
 }

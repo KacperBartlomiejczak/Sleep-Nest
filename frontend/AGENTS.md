@@ -30,7 +30,8 @@ tailwind.config.js     ← TODO: map docs/design/tokens.ts into theme.extend
 
 - `npm install`, then `npx expo start` (press `a` / `i`; needs the dev build installed on the device, not Expo Go).
 - Dev build: `npx expo run:android` / `npx expo run:ios` locally, or EAS (`eas build --profile development`, TODO set up `eas.json`).
-- Checks: `npx tsc --noEmit` and `npx expo-doctor`.
+- Checks: `npm test` (Jest + React Native Testing Library), `npm run lint` (ESLint, `eslint-config-expo`), `npx tsc --noEmit`, `npx expo-doctor`.
+- Tests live next to the code (`src/**/x.test.ts`) or in `__tests__/`, never inside `app/`: Expo Router would treat them as screens. Query the screen the way a person sees it (`getByRole`, `getByText`, labels), not by internal details.
 
 ## Contract with the backend
 
@@ -93,10 +94,39 @@ The flow behind it (phone asks first, then the mattress sends an SMS from its SI
 5. **Validation**: check a field when the person leaves it, not while they type; once it shows an error, re-check on every keystroke. On submit, show a summary at the top and move focus to it.
 6. **Polish first.** Every user-facing string goes through the translation layer, Polish default, English second. Backend sends codes (`soft_rain`, `wrong_password`), the app turns them into text.
 7. **Secrets**: the Wi-Fi password only travels over BLE to the mattress and is never logged, stored or sent to the backend.
+8. **Zod is the source of truth for data shapes.** Write the Zod schema first and derive the type from it: `type Alarm = z.infer<typeof alarmSchema>`. Never write a separate `interface` or `type` for data a schema describes, so the type and the runtime check can't drift apart. Validate every backend response with its schema in `src/api/`.
+9. **Simplicity first.** Minimum code that solves the problem, nothing speculative.
+   - No features beyond what was asked.
+   - No abstractions for single-use code.
+   - No "flexibility" or "configurability" that wasn't requested.
+   - No error handling for impossible scenarios. (Zod validation at boundaries is not this: external input is never "impossible".)
+   - If you write 200 lines and it could be 50, rewrite it.
+   - Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## How work is done: plan → approval → red tests → code
+
+Every feature and every fix follows these steps, in this order. Agents never skip one.
+
+1. **Plan first.** Before any code, write a plan and save it:
+   - a feature: `prompts/<feature-name>/plan-<n>.md`, where `<n>` is the plan number for that feature (`plan-1.md`, then `plan-2.md` for a revised or follow-up plan; never overwrite an earlier plan),
+   - a fix: `prompts/<feature-name>/fix.md`.
+   `<feature-name>` is short kebab-case, for example `prompts/home-screen/plan-1.md`.
+2. **Wait for Kacper's approval.** The plan starts with `Status: awaiting approval` (template: `.claude/agents/planner.md`). No tests or code are written until Kacper approves it in chat; then the status becomes `Status: approved`. If he asks for changes, write the next `plan-<n+1>.md`.
+3. **TDD: red tests first.** Write the tests the plan lists and run them: they must fail (red) for the right reason, because the feature does not exist yet. A test that passes before the code exists tests nothing.
+4. **Implement** until the tests pass (green), then clean up with the tests still green.
+5. **Check**: `npm test`, `npm run lint`, `npx tsc --noEmit`, and the manual checks below.
+
+Every plan lists, for each step, the tests to write first and what they prove.
+
+Test runner: `jest-expo` + `@testing-library/react-native` (`npm test`).
+
+## AI agents
+
+Subagents (planner, code-implementor, code-reviewer, ui-taster, cve-skanner) live in `.claude/agents/` and are described in [`docs/agents/subagents.md`](docs/agents/subagents.md). Which skill runs when: [`docs/agents/skills.md`](docs/agents/skills.md). Plans go to `prompts/` as described above.
 
 ## Checking your change
 
-There are no automated tests yet (add them when the project exists). Before a PR:
+Automated tests come from the TDD steps above. Before a PR, all tests pass, and:
 
 1. Run the app in all three display modes, at a small phone (~375 pt) and with the system font size increased.
 2. Turn on reduced motion and a screen reader (VoiceOver / TalkBack) for screens you changed.
