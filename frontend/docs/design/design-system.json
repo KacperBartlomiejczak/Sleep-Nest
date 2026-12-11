@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-23T18:15:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-12-08T23:00:00Z",
+    "by": "Kacper",
+    "via": "Claude",
+    "note": "dark-hc joins the midnight-blue system: sapphire canvas glow, #0C142B cards with 2px #7C95D6 borders, gradient selected states with #B5CEFF borders, ice-blue primary gradient, crimson gradient safety alert; all text \u226510:1 except links (9:1) and the crimson start (7.8:1)"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "SleepNest",
+  "sections": {},
+  "title": "Sleep Nest"
+}

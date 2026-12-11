@@ -14,13 +14,27 @@ The phone app for the Sleep Nest mattress. People open it in the morning to see 
 - **Dev build, not Expo Go**: Bluetooth (`react-native-ble-plx`) does not work in Expo Go.
 - Fonts `@expo-google-fonts/nunito` and `@expo-google-fonts/nunito-sans` (see `../DESIGN.md` §3).
 - Push: `expo-notifications` (Expo Push). PDF share: `expo-file-system` + `expo-sharing`.
-- Navigation library, state and data fetching library: TODO Kacper/Daniel. Pick one when the project is created and write it here.
+- Navigation: **Expo Router** (file-based, `app/`). Styling: **NativeWind 4** (Tailwind 3.4 classes). Server data: **TanStack Query**. App state on the phone: **Zustand**. Validation of API responses and forms: **Zod**. Translations: **i18next + react-i18next + expo-localization**.
 
-The Expo project is not created yet. When it is, record the folder layout and the commands (`npx expo start`, dev build) in this file.
+### Folder layout
+
+```
+app/_layout.tsx        ← root: QueryClientProvider, global.css, i18n
+app/(tabs)/            ← Home (index), Alarm, Mattress, Profile
+src/i18n/pl.ts, en.ts  ← all user-facing strings; en.ts must match pl.ts's shape
+src/api/               ← the only place that calls the backend (see below)
+tailwind.config.js     ← TODO: map ../tokens.ts into theme.extend
+```
+
+### Commands
+
+- `npm install`, then `npx expo start` (press `a` / `i`; needs the dev build installed on the device, not Expo Go).
+- Dev build: `npx expo run:android` / `npx expo run:ios` locally, or EAS (`eas build --profile development`, TODO set up `eas.json`).
+- Checks: `npx tsc --noEmit` and `npx expo-doctor`.
 
 ## Contract with the backend
 
-[`frontendcontracts.md`](frontendcontracts.md) is the source of truth for every endpoint, type and error the app uses. Read it before writing any API code.
+[`docs/frontend-contracts.md`](docs/frontend-contracts.md) is the source of truth for every endpoint, type and error the app uses. Read it before writing any API code.
 
 - All API calls live in one layer (`src/api/`). Screens never call `fetch` directly.
 - `EXPO_PUBLIC_API_URL` holds the base URL; `EXPO_PUBLIC_USE_MOCKS=true` serves the examples from the contract (§6, §8) instead of the backend, so screens can be built before the backend exists.
@@ -59,7 +73,7 @@ Changing the mode applies instantly (220 ms crossfade, nothing slides).
    5. Wake-up vibration: strength Gentle / Medium / Strong and "Test mattress vibration"
 3. **Mattress pairing (4 steps)**: Get ready → Pair via Bluetooth (searching, found mattress card, error "not found" after 30 s with Try again / Need help) → Home Wi-Fi (strongest 2.4 GHz network preselected, "Change network", password field, wrong password error keeps what was typed) → Connected + sensor check.
 4. **Home** (first screen after waking): greeting and date, mattress status pill, **Last night** card (sleep score /100, time asleep, verdict like "A restorative night", goal and how far off, stage bar Deep / Light / REM / Awake), **Heart rate** card (overnight average, Normal / Above range against "your usual range"), **Breathing** card ("2 possible pauses · Longest 14 s", the only amber element), **Next alarm** card with a switch (off → toast "Alarm off for tomorrow" + Undo), **Family safety** banner. Score, time asleep and verdict must be visible without scrolling. Pull to refresh.
-5. **Alarm & Bedtime Audio** (Alarm tab): morning alarm (time, repeat days, vibration strength, "Wake during light sleep" 15 min window, backup chime, "Add another alarm"), bedtime audio played from the mattress speakers (Soft Rain, Ocean Waves, Calm Piano, Pink Noise, volume, "Auto-stop when I fall asleep", fallback timer 30/45/60 min, "Start bedtime audio"). Playing state with Pause/Stop; the wave animation stops with reduced motion.
+5. **Alarm & Bedtime Audio** (Alarm tab): morning alarm (time, repeat days, vibration strength, "Wake during light sleep" 15 min window, backup chime, "Add another alarm"), bedtime audio from the mattress speakers (Soft Rain, Ocean Waves, Calm Piano, Pink Noise, volume, "Auto-stop when I fall asleep", fallback timer 30/45/60 min, "Start bedtime audio"). **Phase 2:** the mattress has no speaker yet, so for now show this section with a "Wkrótce" (Coming soon) label and disabled controls, and don't call the audio endpoints.
 6. **My Mattress** (Mattress tab): mattress name and connection, "Test vibration", "Recalibrate", alarm vibration settings (strength, pattern Gradual wave / Steady pulse / Rhythmic tap), sleeping zone Full / Left / Right (the drawing moves with it), breathing and movement sensitivity, side status light (Auto-off / Dim / Always on), Wi-Fi network and "Change Wi-Fi or re-pair". Senior shows alarm time, strength and test first and folds sensitivity into one switch.
 7. **Profile**: avatar, name, body details + "Edit details" (sheet, toast "Saved. Your mattress will recalibrate tonight."), emergency contacts (primary + invitation to add a second), "Send test notification", health reports (breathing pause history, heart rate trends, "Export sleep & apnea report (PDF)"), settings (display mode, notifications, language, privacy, sign out).
 

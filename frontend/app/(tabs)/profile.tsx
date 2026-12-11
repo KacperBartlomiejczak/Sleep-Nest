@@ -1,0 +1,11 @@
+import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+export default function Screen() {
+  const { t } = useTranslation();
+  return (
+    <View className="flex-1 items-center justify-center">
+      <Text>{t("tabs.profile")}</Text>
+    </View>
+  );
+}

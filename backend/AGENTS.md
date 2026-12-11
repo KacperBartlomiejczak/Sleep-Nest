@@ -11,19 +11,20 @@ The backend sits between the mattress and the phone app. The mattress never talk
 | Job | Details | Contract |
 |---|---|---|
 | **Accounts** | Register, log in, JWT access + refresh tokens, profile with body details (age, weight, height, sex) used for sensor calibration, account deletion (RODO) | §4.1, §4.2 |
-| **Pairing** | Link a mattress to an account with `serial` + one-time `pairingToken` | §2.1, §4.3 |
-| **Receive mattress data** | Store what the ESP32 sends over Wi-Fi, keep track of when it was last seen (online/offline) | channel: TODO with Patryk |
+| **Pairing** | Give the app a one-time `pairingCode`, bind the mattress that registers with it to that account, issue its `device_token` | §2.1, §4.3, IOTcontracts.md §2 |
+| **Receive mattress data** | `POST /api/v1/telemetry`: batches of samples every 5–10 s (radar vitals and movement, 4 pressure sensors, BME280, errors), dedup by `(device_id, timestamp)`, track last seen (online/offline) | IOTcontracts.md §3–§5, §11–§12 |
+| **Nights** | Open a night automatically when the mattress reports presence for a few minutes (`START_SESSION`), close it after the bed is empty (`STOP_SESSION`), drop short false nights. Thresholds: TODO | contract D2, IOTcontracts.md §9 |
 | **Sleep analysis** | Detect a night (in bed, asleep, awake), stages (awake/REM/light/deep), sleep score 0–100 and verdict, time asleep vs goal | §4.8 |
 | **Heart rate** | Overnight average/min/max, the person's usual range, live value over WebSocket, "above range for N min" | §4.4, §4.8 |
 | **Sleep apnea check** | Find possible breathing pauses (count, longest, when). Wording is "possible pauses", never a diagnosis | §4.8 |
 | **Alarms** | Store alarms, compute `nextRingAt`, hand alarm config to the mattress (it rings by itself, also offline), smart wake inside a 15 min window | §4.5 |
-| **Bedtime sounds** | Store sound settings, send start/pause/stop/volume commands to the mattress speaker, stop it when the person falls asleep or the timer ends | §4.6 |
+| **Bedtime sounds** | **Phase 2, don't build yet**: the mattress has no speaker. Later: settings, start/stop commands, stop when the person falls asleep | §4.6 |
 | **Family safety** | Store contacts and threshold, hand them to the mattress, run the alert flow below | §4.7 |
-| **Commands** | Queue "do it now" actions for the mattress (test vibration, recalibrate, audio, test SMS) and report their status to the app | §4.3 `Command` |
+| **Commands** | Queue actions for the mattress, deliver them in the telemetry response, track `command_acks`, expire with `expires_at`, report status to the app as `Command` | §4.3, IOTcontracts.md §10 |
 | **Push notifications** | Send Expo Push messages (`safety_check`, `safety_sms_sent`, `device_offline`) | §5 |
 | **PDF report** | Last 30 nights: heart rate, possible breathing pauses, sleep stages | §4.9 |
 
-The app ↔ backend contract is [`../frontend/frontendcontracts.md`](../frontend/frontendcontracts.md). Read it before writing an endpoint. The section numbers above point into it.
+The app ↔ backend contract is [`../frontend/docs/frontend-contracts.md`](../frontend/docs/frontend-contracts.md). Read it before writing an endpoint. The section numbers above point into it.
 
 ### Family safety flow
 
@@ -39,7 +40,14 @@ The mattress runs the grace timer itself, so the SMS still goes out if Wi-Fi or 
 
 ### Talking to the mattress
 
-How the ESP32 and the backend talk (HTTP, MQTT, polling, how the mattress authenticates, what exactly it sends and how often) is **not decided yet**. Agree on it with Patryk and write it down in `../IOT/` before building it. Whatever you choose must cover: the mattress registering after Wi-Fi setup, sending sensor data, fetching its config (alarms, sounds, contacts, settings), receiving commands, and reporting events (night started/ended, inactivity detected, SMS sent/failed, audio stopped).
+[`../IOT/IOTcontracts.md`](../IOT/IOTcontracts.md) (Patryk, schema 2.0) defines it. In short:
+
+- **Register:** the mattress calls `POST /api/v1/devices/register` with `device_id` and the `pairing_code` the app got from `POST /devices/pairing-code`; the backend answers with a per-device `device_token`.
+- **Telemetry:** `POST /api/v1/telemetry` with `Authorization: Bearer <device_token>`, 1–48 samples per request, Unix seconds UTC, `snake_case` (the app contract is `camelCase`; convert at the edge).
+- **Commands back:** the response carries `commands` (`START_SESSION`, `STOP_SESSION`, `VIBRATION_ON/OFF`, `BUZZER_ON/OFF`, `SET/TRIGGER/CANCEL_SMART_ALARM`); the mattress confirms them in `command_acks` of the next request.
+- **Not in it yet** (Patryk adds them, see the app contract §10): SIM/SMS commands and the inactivity status, vibration strength and pattern, calibration, audio for phase 2.
+
+Open questions for you are in IOTcontracts.md §14 (endpoint names, token type, HTTPS certificate on ESP32, commands in the POST response vs MQTT, `pairing_code` format, whether 5 s samples are enough for sleep stages and breathing pauses).
 
 ## Stack
 
@@ -58,7 +66,7 @@ The project is not created yet. When it is, record the layout and the commands (
 5. **Health wording.** Name things "possible breathing pauses" and "estimate". Nothing in the API or the PDF may read like a diagnosis.
 6. **Privacy.** Health data and phone numbers are personal data: every endpoint checks the resource belongs to the logged-in user, nothing personal goes into logs, `DELETE /me` removes everything. Never receive or store the Wi-Fi password.
 7. **Secrets** (JWT key, database URL, Expo token) come from environment variables, never from the repo. Commit an `.env.example` without values.
-8. **Changing the contract** is a PR to `frontend/frontendcontracts.md` approved by `mobile` (Kacper or Daniel) and `backend`.
+8. **Changing the contract** is a PR to `frontend/docs/frontend-contracts.md` approved by `mobile` (Kacper or Daniel) and `backend`.
 
 ## Open questions for the backend (from the contract §10)
 
