@@ -63,12 +63,11 @@ IOT/                   ← ESP32-S3 firmware for the mattress
   IOTcontracts.md      ← mattress ↔ backend contract (telemetry, commands, pairing)
 www/                   ← team website, exact mirror of /data/www/pz2026/zesp04/www
   index.html, css/, img/, docs/
-DESIGN.md              ← design system (Lunar Dawn): colours, type, spacing, principles
-tokens.ts              ← design tokens, source of truth for values
+frontend/docs/design/  ← design system (Lunar Dawn): README, components, patterns, tokens.json/tokens.ts
 logo/                  ← logo sources and exports (not deployed)
 ```
 
-**App design:** screens and navigation come from the concept design canvas linked in [`frontend/AGENTS.md`](frontend/AGENTS.md). `DESIGN.md` stays the source for colours, typography, spacing and tone.
+**App design:** screens and navigation come from the concept design canvas linked in [`frontend/AGENTS.md`](frontend/AGENTS.md). [`frontend/docs/design/`](frontend/docs/design/README.md) stays the source for colours, typography, spacing and tone.
 
 ## Rules for the whole repo
 
@@ -85,7 +84,7 @@ Only `www/` gets deployed. Never put secrets, source files, `AGENTS.md` or `CLAU
 1. **Relative links only.** Every `href`/`src` inside `www/` is relative (`css/style.css`, `docs/api.html`, `../index.html`). Never `/…` root paths and never `https://aleks-2.mat.umk.pl/…`, because the site is moved to an archive after the course and absolute links would break.
 2. **Plain HTML + CSS (+ JS only if really needed).** No frameworks, no bundler, no npm, no build step. The page must work when opened straight from disk (`file://`), so if JS is added, use classic `<script>` tags, not ES modules.
 3. **Polish only.** All user-facing text is in Polish, with `<html lang="pl">`.
-4. **Design tokens.** Colours, spacing, radii and fonts come from `var(--…)` in `css/tokens.css`, and you never hardcode hex values in `style.css`. If you change a value in `tokens.ts`, update `tokens.css` in the same commit. Follow `DESIGN.md`: dark-first, automatic light theme through `prefers-color-scheme`, violet only for accents, no neon or glow, and enough contrast to meet WCAG AA.
+4. **Design tokens.** Colours, spacing, radii and fonts come from `var(--…)` in `css/tokens.css`, and you never hardcode hex values in `style.css`. If you change a value in `frontend/docs/design/tokens.ts`, update `tokens.css` in the same commit. Follow `frontend/docs/design/`: dark-first, automatic light theme through `prefers-color-scheme`, violet only for accents, no neon or glow, and enough contrast to meet WCAG AA.
 5. **Accessibility.** Use semantic HTML (`header`, `main`, `section`, `footer`), alt text on images, colour never as the only cue, and respect `prefers-reduced-motion`.
 
 ### Checking a website change
@@ -101,7 +100,7 @@ There are no tests. Before a PR:
 - **Kacper, Daniel:** `frontend/**`, `www/**`, `AGENTS.md`, `CLAUDE.md`.
 - **Mikołaj, Wiktor:** `backend/**`, their pages in `www/docs/`.
 - **Patryk:** `IOT/**`, his pages in `www/docs/`.
-- Ask Kacper before changing `DESIGN.md`, `tokens.ts` or the landing page.
+- Ask Kacper before changing `frontend/docs/design/` or the landing page.
 
 ## Git workflow
 

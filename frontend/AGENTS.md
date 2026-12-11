@@ -12,7 +12,7 @@ The phone app for the Sleep Nest mattress. People open it in the morning to see 
 
 - **React Native + Expo + TypeScript** (iOS and Android).
 - **Dev build, not Expo Go**: Bluetooth (`react-native-ble-plx`) does not work in Expo Go.
-- Fonts `@expo-google-fonts/nunito` and `@expo-google-fonts/nunito-sans` (see `../DESIGN.md` §3).
+- Fonts `@expo-google-fonts/nunito` and `@expo-google-fonts/nunito-sans` (see `docs/design/README.md`).
 - Push: `expo-notifications` (Expo Push). PDF share: `expo-file-system` + `expo-sharing`.
 - Navigation: **Expo Router** (file-based, `app/`). Styling: **NativeWind 4** (Tailwind 3.4 classes). Server data: **TanStack Query**. App state on the phone: **Zustand**. Validation of API responses and forms: **Zod**. Translations: **i18next + react-i18next + expo-localization**.
 
@@ -23,7 +23,7 @@ app/_layout.tsx        ← root: QueryClientProvider, global.css, i18n
 app/(tabs)/            ← Home (index), Alarm, Mattress, Profile
 src/i18n/pl.ts, en.ts  ← all user-facing strings; en.ts must match pl.ts's shape
 src/api/               ← the only place that calls the backend (see below)
-tailwind.config.js     ← TODO: map ../tokens.ts into theme.extend
+tailwind.config.js     ← TODO: map docs/design/tokens.ts into theme.extend
 ```
 
 ### Commands
@@ -46,7 +46,7 @@ tailwind.config.js     ← TODO: map ../tokens.ts into theme.extend
 **Concept design (source of truth for screens and navigation):**
 https://claude.ai/artifact/1r1DEsZfwtNSbLsV8RSfNS
 
-`../DESIGN.md` and `../tokens.ts` stay the source for colours, typography, spacing, radii and tone of voice. Where the canvas and `DESIGN.md` disagree about screens or tabs (for example `DESIGN.md` §8.9 lists Today/Trends/Log/Profile), the canvas wins. The canvas is drawn in English; the app ships in **Polish by default, with English** as the second language, so translate its copy.
+[`docs/design/`](docs/design/README.md) (with `tokens.ts` / `tokens.json`) stays the source for colours, typography, spacing, radii and tone of voice. Where the canvas and the design system disagree about screens or tabs, the canvas wins. The canvas is drawn in English; the app ships in **Polish by default, with English** as the second language, so translate its copy.
 
 ### Three display modes
 
@@ -86,7 +86,7 @@ The flow behind it (phone asks first, then the mattress sends an SMS from its SI
 
 ## Rules for app code
 
-1. **Tokens only.** Colours, spacing, radii and fonts come from `tokens.ts`. No hex values in components.
+1. **Tokens only.** Colours, spacing, radii and fonts come from `docs/design/tokens.ts`. No hex values in components.
 2. **Health wording.** Breathing pauses are "possible pauses", always with "This isn't a diagnosis. If it keeps happening, talk to a doctor." Heart rate above range uses caution amber, never red, never a pulsing heart.
 3. **No fake data.** A missing value is `null` and shows as "—" or an empty state, never `0`. Mocks are marked as mocks.
 4. **Accessibility in every mode.** Real buttons with labels, `accessibilityRole`, `accessibilityLabel` on icon-only buttons, status changes announced (`accessibilityLiveRegion` / `AccessibilityInfo.announceForAccessibility`), 48 dp minimum touch targets (more in Senior), respect reduced motion (`AccessibilityInfo.isReduceMotionEnabled`).

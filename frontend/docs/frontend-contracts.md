@@ -26,7 +26,7 @@ Kanał materac ↔ backend opisuje [`../IOT/IOTcontracts.md`](../IOT/IOTcontract
 | D5 | **Tętno i oddech na żywo** przez WebSocket | §4.4 |
 | D6 | Fazy snu, wynik, przerwy w oddychaniu i zakres tętna liczy **backend** | aplikacja tylko wyświetla |
 | D7 | Backend na **FastAPI** (Python) | OpenAPI generuje się samo (`/openapi.json`), §1.1 |
-| D8 | Ekrany i nawigacja z **canvasu** (Home, Alarm, Materac, Profil); kolory i typografia z `DESIGN.md` | §4 pogrupowane według ekranów |
+| D8 | Ekrany i nawigacja z **canvasu** (Home, Alarm, Materac, Profil); kolory i typografia z `frontend/docs/design/` | §4 pogrupowane według ekranów |
 | D9 | **Trzy tryby wyświetlania** (Standard, Senior, Wysoki kontrast) i język zapisuje **telefon**, nie backend | brak pola w `User` |
 | D10 | **Budzik dzwoni z materaca** (wibracja). Materac trzyma budziki u siebie, więc działa bez internetu | §4.5, konfiguracja idzie backend → materac |
 | D11 | **Dźwięki** (deszcz, morze…) będą grać z **głośnika w materacu**, który dojdzie w **fazie 2**. Teraz aplikacja pokazuje tę sekcję jako „Wkrótce”, a backend jej nie buduje | §4.6 |
