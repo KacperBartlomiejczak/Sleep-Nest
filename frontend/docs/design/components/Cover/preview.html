@@ -1,0 +1,60 @@
+<!-- @dsCard height=360 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap">
+<style>
+  html, body { margin: 0; background: var(--background); }
+  .cover { position: relative; width: 960px; height: 360px; overflow: hidden; }
+  .cover svg { position: absolute; left: 0; top: 0; }
+  .text { position: absolute; left: 40px; bottom: 40px; max-width: 440px; }
+  h1 { margin: 0; font-family: "Nunito", system-ui, sans-serif; font-weight: 700; font-size: 112px; line-height: .95; letter-spacing: -0.6px; color: var(--text-primary); }
+  p { margin: 16px 0 0; font-family: "Nunito Sans", system-ui, sans-serif; font-size: 14px; line-height: 20px; color: var(--text-secondary); }
+  .violet { fill: var(--brand-violet); }
+  .plum { fill: var(--brand-plum); }
+  .lavender { fill: var(--brand-lavender); }
+  .lilac { fill: var(--brand-lilac); }
+  .dawn { fill: var(--brand-dawn); }
+  .slab { rx: var(--radius-lg); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg width="960" height="360" viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<!--
+derivation
+blocks: brand-violet 216x192, brand-plum 216x104, brand-lavender 200x144, brand-dawn 200x152 (sides in 8px steps from space-3 gaps and space-6 inset); midnight left out because it vanishes on the dark ground
+arrangement: two staggered columns right of x=480, violet over plum on the left, lavender over dawn on the right, 24px inset and 16px gap
+pattern: crescents; the app's identity is the night-to-morning transition and its brand geometry is crescent arcs and offset circles, each crescent is a circle with an offset circle of the block's own color cut out
+steps and radii: radius-lg on every slab, space-6 inset, space-4 gap, circles r=64, 36, 20 and four 14px moon phases
+-->
+  <rect class="slab violet" x="504" y="24" width="216" height="192"/>
+  <rect class="slab plum" x="504" y="232" width="216" height="104"/>
+  <rect class="slab lavender" x="736" y="24" width="200" height="144"/>
+  <rect class="slab dawn" x="736" y="184" width="200" height="152"/>
+
+  <circle class="lavender" cx="612" cy="120" r="64"/>
+  <circle class="violet" cx="640" cy="104" r="56"/>
+
+  <circle class="violet" cx="836" cy="96" r="36"/>
+  <circle class="lavender" cx="850" cy="88" r="31"/>
+
+  <circle class="plum" cx="836" cy="268" r="52"/>
+  <circle class="dawn" cx="858" cy="254" r="46"/>
+
+  <circle class="lilac" cx="540" cy="284" r="14"/>
+  <circle class="lilac" cx="588" cy="284" r="14"/>
+  <circle class="plum" cx="596" cy="280" r="12"/>
+  <circle class="lilac" cx="636" cy="284" r="14"/>
+  <circle class="plum" cx="648" cy="284" r="12"/>
+  <circle class="lilac" cx="684" cy="284" r="14"/>
+  <circle class="plum" cx="694" cy="284" r="14"/>
+</svg>
+<div class="text">
+  <h1>Sleep<br>Nest</h1>
+  <p>A gentle transition from rest to daylight.</p>
+</div>
+</div>
+</body>
+</html>

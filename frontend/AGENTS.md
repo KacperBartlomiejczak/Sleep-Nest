@@ -12,15 +12,30 @@ The phone app for the Sleep Nest mattress. People open it in the morning to see 
 
 - **React Native + Expo + TypeScript** (iOS and Android).
 - **Dev build, not Expo Go**: Bluetooth (`react-native-ble-plx`) does not work in Expo Go.
-- Fonts `@expo-google-fonts/nunito` and `@expo-google-fonts/nunito-sans` (see `../DESIGN.md` §3).
+- Fonts `@expo-google-fonts/nunito` and `@expo-google-fonts/nunito-sans` (see `docs/design/README.md`).
 - Push: `expo-notifications` (Expo Push). PDF share: `expo-file-system` + `expo-sharing`.
-- Navigation library, state and data fetching library: TODO Kacper/Daniel. Pick one when the project is created and write it here.
+- Navigation: **Expo Router** (file-based, `app/`). Styling: **NativeWind 4** (Tailwind 3.4 classes). Server data: **TanStack Query**. App state on the phone: **Zustand**. Validation of API responses and forms: **Zod**. Translations: **i18next + react-i18next + expo-localization**.
 
-The Expo project is not created yet. When it is, record the folder layout and the commands (`npx expo start`, dev build) in this file.
+### Folder layout
+
+```
+app/_layout.tsx        ← root: QueryClientProvider, global.css, i18n
+app/(tabs)/            ← Home (index), Alarm, Mattress, Profile
+src/i18n/pl.ts, en.ts  ← all user-facing strings; en.ts must match pl.ts's shape
+src/api/               ← the only place that calls the backend (see below)
+tailwind.config.js     ← TODO: map docs/design/tokens.ts into theme.extend
+```
+
+### Commands
+
+- `npm install`, then `npx expo start` (press `a` / `i`; needs the dev build installed on the device, not Expo Go).
+- Dev build: `npx expo run:android` / `npx expo run:ios` locally, or EAS (`eas build --profile development`, TODO set up `eas.json`).
+- Checks: `npm test` (Jest + React Native Testing Library), `npm run lint` (ESLint, `eslint-config-expo`), `npx tsc --noEmit`, `npx expo-doctor`.
+- Tests live next to the code (`src/**/x.test.ts`) or in `__tests__/`, never inside `app/`: Expo Router would treat them as screens. Query the screen the way a person sees it (`getByRole`, `getByText`, labels), not by internal details.
 
 ## Contract with the backend
 
-[`frontendcontracts.md`](frontendcontracts.md) is the source of truth for every endpoint, type and error the app uses. Read it before writing any API code.
+[`docs/frontend-contracts.md`](docs/frontend-contracts.md) is the source of truth for every endpoint, type and error the app uses. Read it before writing any API code.
 
 - All API calls live in one layer (`src/api/`). Screens never call `fetch` directly.
 - `EXPO_PUBLIC_API_URL` holds the base URL; `EXPO_PUBLIC_USE_MOCKS=true` serves the examples from the contract (§6, §8) instead of the backend, so screens can be built before the backend exists.
@@ -32,7 +47,7 @@ The Expo project is not created yet. When it is, record the folder layout and th
 **Concept design (source of truth for screens and navigation):**
 https://claude.ai/artifact/1r1DEsZfwtNSbLsV8RSfNS
 
-`../DESIGN.md` and `../tokens.ts` stay the source for colours, typography, spacing, radii and tone of voice. Where the canvas and `DESIGN.md` disagree about screens or tabs (for example `DESIGN.md` §8.9 lists Today/Trends/Log/Profile), the canvas wins. The canvas is drawn in English; the app ships in **Polish by default, with English** as the second language, so translate its copy.
+[`docs/design/`](docs/design/README.md) (with `tokens.ts` / `tokens.json`) stays the source for colours, typography, spacing, radii and tone of voice. Where the canvas and the design system disagree about screens or tabs, the canvas wins. The canvas is drawn in English; the app ships in **Polish by default, with English** as the second language, so translate its copy.
 
 ### Three display modes
 
@@ -59,7 +74,7 @@ Changing the mode applies instantly (220 ms crossfade, nothing slides).
    5. Wake-up vibration: strength Gentle / Medium / Strong and "Test mattress vibration"
 3. **Mattress pairing (4 steps)**: Get ready → Pair via Bluetooth (searching, found mattress card, error "not found" after 30 s with Try again / Need help) → Home Wi-Fi (strongest 2.4 GHz network preselected, "Change network", password field, wrong password error keeps what was typed) → Connected + sensor check.
 4. **Home** (first screen after waking): greeting and date, mattress status pill, **Last night** card (sleep score /100, time asleep, verdict like "A restorative night", goal and how far off, stage bar Deep / Light / REM / Awake), **Heart rate** card (overnight average, Normal / Above range against "your usual range"), **Breathing** card ("2 possible pauses · Longest 14 s", the only amber element), **Next alarm** card with a switch (off → toast "Alarm off for tomorrow" + Undo), **Family safety** banner. Score, time asleep and verdict must be visible without scrolling. Pull to refresh.
-5. **Alarm & Bedtime Audio** (Alarm tab): morning alarm (time, repeat days, vibration strength, "Wake during light sleep" 15 min window, backup chime, "Add another alarm"), bedtime audio played from the mattress speakers (Soft Rain, Ocean Waves, Calm Piano, Pink Noise, volume, "Auto-stop when I fall asleep", fallback timer 30/45/60 min, "Start bedtime audio"). Playing state with Pause/Stop; the wave animation stops with reduced motion.
+5. **Alarm & Bedtime Audio** (Alarm tab): morning alarm (time, repeat days, vibration strength, "Wake during light sleep" 15 min window, backup chime, "Add another alarm"), bedtime audio from the mattress speakers (Soft Rain, Ocean Waves, Calm Piano, Pink Noise, volume, "Auto-stop when I fall asleep", fallback timer 30/45/60 min, "Start bedtime audio"). **Phase 2:** the mattress has no speaker yet, so for now show this section with a "Wkrótce" (Coming soon) label and disabled controls, and don't call the audio endpoints.
 6. **My Mattress** (Mattress tab): mattress name and connection, "Test vibration", "Recalibrate", alarm vibration settings (strength, pattern Gradual wave / Steady pulse / Rhythmic tap), sleeping zone Full / Left / Right (the drawing moves with it), breathing and movement sensitivity, side status light (Auto-off / Dim / Always on), Wi-Fi network and "Change Wi-Fi or re-pair". Senior shows alarm time, strength and test first and folds sensitivity into one switch.
 7. **Profile**: avatar, name, body details + "Edit details" (sheet, toast "Saved. Your mattress will recalibrate tonight."), emergency contacts (primary + invitation to add a second), "Send test notification", health reports (breathing pause history, heart rate trends, "Export sleep & apnea report (PDF)"), settings (display mode, notifications, language, privacy, sign out).
 
@@ -72,17 +87,46 @@ The flow behind it (phone asks first, then the mattress sends an SMS from its SI
 
 ## Rules for app code
 
-1. **Tokens only.** Colours, spacing, radii and fonts come from `tokens.ts`. No hex values in components.
+1. **Tokens only.** Colours, spacing, radii and fonts come from `docs/design/tokens.ts`. No hex values in components.
 2. **Health wording.** Breathing pauses are "possible pauses", always with "This isn't a diagnosis. If it keeps happening, talk to a doctor." Heart rate above range uses caution amber, never red, never a pulsing heart.
 3. **No fake data.** A missing value is `null` and shows as "—" or an empty state, never `0`. Mocks are marked as mocks.
 4. **Accessibility in every mode.** Real buttons with labels, `accessibilityRole`, `accessibilityLabel` on icon-only buttons, status changes announced (`accessibilityLiveRegion` / `AccessibilityInfo.announceForAccessibility`), 48 dp minimum touch targets (more in Senior), respect reduced motion (`AccessibilityInfo.isReduceMotionEnabled`).
 5. **Validation**: check a field when the person leaves it, not while they type; once it shows an error, re-check on every keystroke. On submit, show a summary at the top and move focus to it.
 6. **Polish first.** Every user-facing string goes through the translation layer, Polish default, English second. Backend sends codes (`soft_rain`, `wrong_password`), the app turns them into text.
 7. **Secrets**: the Wi-Fi password only travels over BLE to the mattress and is never logged, stored or sent to the backend.
+8. **Zod is the source of truth for data shapes.** Write the Zod schema first and derive the type from it: `type Alarm = z.infer<typeof alarmSchema>`. Never write a separate `interface` or `type` for data a schema describes, so the type and the runtime check can't drift apart. Validate every backend response with its schema in `src/api/`.
+9. **Simplicity first.** Minimum code that solves the problem, nothing speculative.
+   - No features beyond what was asked.
+   - No abstractions for single-use code.
+   - No "flexibility" or "configurability" that wasn't requested.
+   - No error handling for impossible scenarios. (Zod validation at boundaries is not this: external input is never "impossible".)
+   - If you write 200 lines and it could be 50, rewrite it.
+   - Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## How work is done: plan → approval → red tests → code
+
+Every feature and every fix follows these steps, in this order. Agents never skip one.
+
+1. **Plan first.** Before any code, write a plan and save it:
+   - a feature: `prompts/<feature-name>/plan-<n>.md`, where `<n>` is the plan number for that feature (`plan-1.md`, then `plan-2.md` for a revised or follow-up plan; never overwrite an earlier plan),
+   - a fix: `prompts/<feature-name>/fix.md`.
+   `<feature-name>` is short kebab-case, for example `prompts/home-screen/plan-1.md`.
+2. **Wait for Kacper's approval.** The plan starts with `Status: awaiting approval` (template: `.claude/agents/planner.md`). No tests or code are written until Kacper approves it in chat; then the status becomes `Status: approved`. If he asks for changes, write the next `plan-<n+1>.md`.
+3. **TDD: red tests first.** Write the tests the plan lists and run them: they must fail (red) for the right reason, because the feature does not exist yet. A test that passes before the code exists tests nothing.
+4. **Implement** until the tests pass (green), then clean up with the tests still green.
+5. **Check**: `npm test`, `npm run lint`, `npx tsc --noEmit`, and the manual checks below.
+
+Every plan lists, for each step, the tests to write first and what they prove.
+
+Test runner: `jest-expo` + `@testing-library/react-native` (`npm test`).
+
+## AI agents
+
+Subagents (planner, code-implementor, code-reviewer, ui-taster, cve-skanner) live in `.claude/agents/` and are described in [`docs/agents/subagents.md`](docs/agents/subagents.md). Which skill runs when: [`docs/agents/skills.md`](docs/agents/skills.md). Plans go to `prompts/` as described above.
 
 ## Checking your change
 
-There are no automated tests yet (add them when the project exists). Before a PR:
+Automated tests come from the TDD steps above. Before a PR, all tests pass, and:
 
 1. Run the app in all three display modes, at a small phone (~375 pt) and with the system font size increased.
 2. Turn on reduced motion and a screen reader (VoiceOver / TalkBack) for screens you changed.

@@ -1,13 +1,17 @@
 # Sleep Nest: kontrakt aplikacja ↔ backend
 
-**Wersja:** 2.0 (nowy design z canvasu, budziki, dźwięki, bezpieczeństwo rodzinne)
+**Wersja:** 2.1 (nowy design z canvasu, budziki, bezpieczeństwo rodzinne; dopasowane do sprzętu z `IOTcontracts.md` 2.0)
 **Właściciel:** zespół `mobile` (Kacper, Daniel), do uzgodnienia z `backend` (Mikołaj, Wiktor) i `materac` (Patryk)
 **Status:** do przeglądu przez `backend` i `materac`. Wszystko oznaczone `TODO` czeka na fakty od reszty zespołu (§10).
 
 Ten dokument opisuje, **jakie dane aplikacja mobilna potrzebuje od backendu**, w jakim kształcie i przez jakie endpointy, oraz krótki kontrakt BLE do pierwszej konfiguracji materaca (§2.2).
-Kanał materac ↔ backend jest poza tym dokumentem (ustalają go `backend` i `materac`).
+Kanał materac ↔ backend opisuje [`../IOT/IOTcontracts.md`](../IOT/IOTcontracts.md) (Patryk).
 
-**Co się zmieniło względem v1:** ekrany z nowego designu (Home, Alarm, Materac, Profil), doszły budziki (§4.5), dźwięki do zasypiania (§4.6), bezpieczeństwo rodzinne z SMS z materaca (§4.7), bezdech (§4.8), raport PDF (§4.9) i powiadomienia push (§5). Wypadły ręczne wpisy nocy, tagi, ekran Trends i ręczny start/stop nocy (nie ma ich w designie).
+**Sprzęt materaca** (z IOTcontracts.md): ESP32-S3, radar 60 GHz MR60BHA2 (tętno, oddech, obecność, ruch), 4× czujnik nacisku FSR-406, BME280 (temperatura, wilgotność, ciśnienie), buzzer, jeden silnik wibracyjny. Moduł SIM do SMS-ów jest planowany, ale jeszcze nie ma go na liście (TODO Patryk). Głośnik dojdzie w późniejszej fazie.
+
+**Co się zmieniło względem v1:** ekrany z nowego designu (Home, Alarm, Materac, Profil), doszły budziki (§4.5), bezpieczeństwo rodzinne z SMS z materaca (§4.7), bezdech (§4.8), raport PDF (§4.9) i powiadomienia push (§5). Dźwięki do zasypiania (§4.6) są opisane, ale wchodzą w fazie 2. Wypadły ręczne wpisy nocy, tagi, ekran Trends i ręczny start/stop nocy (nie ma ich w designie).
+
+**Co się zmieniło w 2.1:** parowanie z kodem z backendu (§2.1, jak w IOTcontracts.md §2.2), noc startuje automatycznie z obecności zgłaszanej przez materac (D2), dźwięki przesunięte do fazy 2 (D11), odpowiedzi na pytania Patryka (§12).
 
 ---
 
@@ -15,23 +19,23 @@ Kanał materac ↔ backend jest poza tym dokumentem (ustalają go `backend` i `m
 
 | # | Decyzja | Skutek dla kontraktu |
 |---|---|---|
-| D1 | Dane idą **tylko przez backend**. Wyjątek: konfiguracja materaca przez BLE (D20) | aplikacja nie rozmawia z materacem po parowaniu |
-| D2 | Noc zaczyna i kończy **sam materac** (wykrywa osobę). Bez przycisku Start w v2 | `startedBy` zawsze `auto`; `GET /sessions/current` |
+| D1 | Dane idą **tylko przez backend**. Wyjątek: konfiguracja materaca przez BLE (D17) | aplikacja nie rozmawia z materacem po parowaniu |
+| D2 | Noc zaczyna i kończy się **automatycznie**: backend widzi obecność (`pressure.is_present`) przez kilka minut i sam wysyła materacowi `START_SESSION`; po dłuższym pustym łóżku `STOP_SESSION` (progi: TODO backend). Bez przycisku Start | `GET /sessions/current` |
 | D3 | W prototypie **jedna osoba** na materacu; strefa „Twoja strona” (lewa/prawa/cały) w ustawieniach | `DeviceSettings.sleepingZone` |
 | D4 | **Pełne konta**: e-mail i hasło, JWT (access i refresh). Logowanie kodem SMS i reset hasła: v3 | §4.1 |
 | D5 | **Tętno i oddech na żywo** przez WebSocket | §4.4 |
 | D6 | Fazy snu, wynik, przerwy w oddychaniu i zakres tętna liczy **backend** | aplikacja tylko wyświetla |
 | D7 | Backend na **FastAPI** (Python) | OpenAPI generuje się samo (`/openapi.json`), §1.1 |
-| D8 | Ekrany i nawigacja z **canvasu** (Home, Alarm, Materac, Profil); kolory i typografia z `DESIGN.md` | §4 pogrupowane według ekranów |
+| D8 | Ekrany i nawigacja z **canvasu** (Home, Alarm, Materac, Profil); kolory i typografia z `frontend/docs/design/` | §4 pogrupowane według ekranów |
 | D9 | **Trzy tryby wyświetlania** (Standard, Senior, Wysoki kontrast) i język zapisuje **telefon**, nie backend | brak pola w `User` |
 | D10 | **Budzik dzwoni z materaca** (wibracja). Materac trzyma budziki u siebie, więc działa bez internetu | §4.5, konfiguracja idzie backend → materac |
-| D11 | **Dźwięki** (deszcz, morze…) grają z **głośnika w materacu**. Aplikacja tylko steruje przez backend | §4.6 |
-| D12 | **Alert rodziny to SMS z karty SIM w ESP32**. Backend nigdy nie wysyła SMS-ów | §4.7 |
+| D11 | **Dźwięki** (deszcz, morze…) będą grać z **głośnika w materacu**, który dojdzie w **fazie 2**. Teraz aplikacja pokazuje tę sekcję jako „Wkrótce”, a backend jej nie buduje | §4.6 |
+| D12 | **Alert rodziny to SMS z karty SIM w ESP32**. Backend nigdy nie wysyła SMS-ów. Wymaga modułu SIM i nowych komend w IOTcontracts.md (TODO Patryk) | §4.7 |
 | D13 | Przed SMS-em telefon pyta użytkownika „Wszystko OK?” (push). Brak odpowiedzi → materac wysyła SMS | §4.7, §5 |
 | D14 | Bezdech: pokazujemy „możliwe przerwy w oddychaniu”, **nigdy diagnozę** | §4.8, teksty w aplikacji |
 | D15 | Błędy w jednym kształcie `{ code, message, fields }` | §7 |
-| D16 | Polecenia dla materaca (test wibracji, start dźwięku) są **asynchroniczne**: `202` + status do odpytania | §4.3, §4.6 |
-| D17 | Parowanie: najpierw **BLE**, użytkownik podaje **hasło Wi-Fi**, potem materac sam łączy się z backendem przez Wi-Fi | §2.1 |
+| D16 | Polecenia dla materaca (test wibracji, start dźwięku) są **asynchroniczne**: `202` + status do odpytania. Materac odbiera je w odpowiedzi na wysyłkę telemetrii (co 5–10 s), więc wykonanie trwa do ~20 s | §4.3, §4.6 |
+| D17 | Parowanie: aplikacja bierze **kod parowania** z backendu, przez **BLE** wysyła materacowi hasło Wi-Fi i kod, materac sam rejestruje się w backendzie przez Wi-Fi. BLE, nie Wi-Fi SoftAP | §2.1 |
 | D18 | Hasło Wi-Fi idzie przez BLE bez dodatkowego szyfrowania. Znane ograniczenie prototypu | §11 |
 
 ---
@@ -75,59 +79,62 @@ Adres to jedna zmienna `EXPO_PUBLIC_API_URL`. Serwer i domena: TODO backend.
 ## 2. Przepływ danych
 
 ```
-                    Wi-Fi (HTTPS)                      REST + WS + push
-┌───────────────┐ ─────────────────▶ ┌──────────┐ ◀──────────────────▶ ┌──────────────┐
-│ Materac ESP32 │   protokół: TODO   │ Backend  │    ten dokument      │  Aplikacja   │
-│  (Patryk)     │ ◀───────────────── │ FastAPI  │                      │  RN + Expo   │
-└───────────────┘  config, polecenia └──────────┘                      └──────────────┘
+                 Wi-Fi: telemetria (POST)                REST + WS + push
+┌───────────────┐ ─────────────────────▶ ┌──────────┐ ◀──────────────────▶ ┌──────────────┐
+│ Materac       │   IOTcontracts.md      │ Backend  │    ten dokument      │  Aplikacja   │
+│ ESP32-S3      │ ◀───────────────────── │ FastAPI  │                      │  RN + Expo   │
+└───────────────┘  komendy w odpowiedzi  └──────────┘                      └──────────────┘
    │    ▲                                                                     │
    │    └──────────── BLE, tylko konfiguracja Wi-Fi (§2.1) ───────────────────┘
-   └── SIM: SMS do rodziny (§4.7)
+   └── SIM: SMS do rodziny (§4.7, moduł planowany)
 ```
 
 - Aplikacja **nie dostaje surowych odczytów** czujników, tylko dane przeliczone przez backend.
-- Ustawienia budzika, dźwięków, materaca i kontaktów aplikacja zapisuje w backendzie. Backend przekazuje je materacowi (jak, ustalają `backend` i `materac`).
-- Polecenia „zrób teraz” (test wibracji, start dźwięku, test SMS) aplikacja wysyła do backendu, backend kolejkuje je dla materaca. Odpowiedź to `202` z `Command`, którego status aplikacja odpytuje (D16).
+- Materac wysyła próbkę co ~5 s, paczkami co 5–10 s (IOTcontracts.md §13). Backend nie może zawołać materaca sam: komendy (`START_SESSION`, `VIBRATION_ON`, `SET_SMART_ALARM`…) materac dostaje w odpowiedzi na swoją wysyłkę (IOTcontracts.md §10).
+- Ustawienia budzika, materaca i kontaktów aplikacja zapisuje w backendzie, a backend zamienia je na komendy dla materaca.
+- Polecenia „zrób teraz” (test wibracji, test SMS) aplikacja wysyła do backendu, backend kolejkuje je dla materaca. Odpowiedź to `202` z `Command`, którego status aplikacja odpytuje (D16).
 
 ### 2.1 Parowanie i konfiguracja Wi-Fi (D17)
 
-Na canvasie: „Mattress pairing” (4 kroki: Przygotuj → Bluetooth → Wi-Fi → test czujników), w onboardingu to krok 4 z 5.
+Na canvasie: „Mattress pairing” (4 kroki: Przygotuj → Bluetooth → Wi-Fi → test czujników), w onboardingu to krok 4 z 5. Przebieg jak w IOTcontracts.md §2.2, kanałem lokalnym jest **BLE**.
 
 ```
 Aplikacja                         Materac (BLE)                     Backend
-   │  1. skan BLE: „SleepNest-XXXX”        │                              │
-   │─────────────────────────────────────▶│                              │
-   │  2. odczyt deviceInfo: serial, pairingToken                          │
-   │◀─────────────────────────────────────│                              │
-   │  3. odczyt wifiNetworks, użytkownik wybiera sieć i wpisuje hasło     │
-   │  4. zapis wifiCredentials { ssid, password }                         │
-   │─────────────────────────────────────▶│  5. łączy się z Wi-Fi         │
-   │  6. wifiStatus (notify): connecting → connected / failed             │
-   │◀─────────────────────────────────────│  7. rejestruje się w backendzie│
-   │                                       │─────────────────────────────▶│
-   │  8. POST /devices/pair { serial, pairingToken }                      │
+   │  1. POST /devices/pairing-code                                        │
    │─────────────────────────────────────────────────────────────────────▶│
-   │  9. Device (connection: "online")                                     │
+   │     { pairingCode, expiresAt }                                        │
    │◀─────────────────────────────────────────────────────────────────────│
+   │  2. skan BLE: „SleepNest-XXXX”        │                              │
+   │─────────────────────────────────────▶│                              │
+   │  3. odczyt wifiNetworks, użytkownik wybiera sieć i wpisuje hasło     │
+   │  4. zapis wifiCredentials { ssid, password, pairingCode }            │
+   │─────────────────────────────────────▶│  5. Wi-Fi + NTP               │
+   │  6. wifiStatus (notify): connecting → connected / failed             │
+   │◀─────────────────────────────────────│  7. POST /devices/register    │
+   │                                       │   { device_id, pairing_code } │
+   │                                       │─────────────────────────────▶│
+   │  8. GET /devices/pairing-code/{code} co 2 s → { status: "paired", device }
+   │─────────────────────────────────────────────────────────────────────▶│
 ```
 
 - Hasło Wi-Fi idzie **tylko** przez BLE do materaca, nigdy do backendu.
-- `pairingToken` jest jednorazowy i potwierdza, że użytkownik był przy materacu.
-- **Czekanie:** po kroku 4 aplikacja czeka ≤30 s na `connected`, potem woła `POST /devices/pair`. Przy `device_not_registered` ponawia co 2 s przez ~30 s. Potem pokazuje „Materac połączył się z Wi-Fi, ale nie z serwerem” i „Spróbuj ponownie”.
+- `pairingCode` jest jednorazowy i krótko ważny (czas: TODO backend, propozycja 10 min). Backend przypisuje materac do konta, które wygenerowało kod, i wydaje materacowi `device_token` (IOTcontracts.md §2.2).
+- **Czekanie:** po kroku 4 aplikacja czeka ≤30 s na `connected`, potem odpytuje krok 8 co 2 s przez maks. ~30 s. Potem pokazuje „Materac połączył się z Wi-Fi, ale nie z serwerem” i „Spróbuj ponownie”. Kod wygasł (`status: "expired"`) → aplikacja bierze nowy i powtarza krok 4.
 - **Błędne hasło** (canvas „incorrect Wi-Fi password”): sieć i wpisany tekst zostają, błąd w ramce i pod polem, fokus na polu.
 - **Nie znaleziono w 30 s** (canvas „Mattress not found”): „Spróbuj ponownie” i „Potrzebuję pomocy”.
-- **Zmiana sieci:** „Zmień Wi-Fi lub sparuj ponownie” w zakładce Materac powtarza kroki 1–6, bez kroku 8.
+- **Zmiana sieci:** „Zmień Wi-Fi lub sparuj ponownie” w zakładce Materac powtarza kroki 2–6 bez `pairingCode` (materac zostaje przy koncie i swoim tokenie).
+- **Wejście w tryb konfiguracji:** materac nadaje BLE, gdy nie ma zapisanego tokenu. Jak wejść w ten tryb po pierwszej konfiguracji (materac nie ma przycisku): TODO Patryk.
 - Biblioteka: `react-native-ble-plx`, wymaga dev builda Expo (nie działa w Expo Go).
 
 ### 2.2 Kontrakt BLE aplikacja ↔ materac (propozycja, TODO Patryk)
 
-Jedna usługa „Sleep Nest Setup” (UUID: TODO Patryk). Materac nadaje się jako `SleepNest-XXXX` (4 ostatnie znaki numeru seryjnego) tylko w trybie konfiguracji. Wartości to JSON w UTF-8.
+Jedna usługa „Sleep Nest Setup” (UUID: TODO Patryk). Materac nadaje się jako `SleepNest-XXXX` (4 ostatnie znaki adresu MAC) tylko w trybie konfiguracji. Wartości to JSON w UTF-8.
 
 | Charakterystyka | Tryb | Treść |
 |---|---|---|
-| `deviceInfo` | read | `{ "serial": "SN-0402", "firmwareVersion": "0.1.0", "pairingToken": "…" }` |
+| `deviceInfo` | read | `{ "deviceId": "MATTRESS_ESP32_7CDFA1B2C3D4", "firmwareVersion": "0.3.0" }` |
 | `wifiNetworks` | read | `[{ "ssid": "Home_WiFi_2.4G", "rssi": -52, "secure": true }]`, maks. 10 najsilniejszych |
-| `wifiCredentials` | write | `{ "ssid": "Home_WiFi_2.4G", "password": "…" }` |
+| `wifiCredentials` | write | `{ "ssid": "Home_WiFi_2.4G", "password": "…", "pairingCode": "…" }` (`pairingCode` tylko przy parowaniu) |
 | `wifiStatus` | notify | `{ "state": "failed", "reason": "wrong_password" }` |
 
 ```ts
@@ -136,7 +143,7 @@ type WifiStatus =
   | { state: 'failed'; reason: 'wrong_password' | 'network_not_found' | 'no_internet' };
 ```
 
-- ESP32 obsługuje Wi-Fi **tylko 2,4 GHz**, więc aplikacja pokazuje podpowiedź „Obsługuje Wi-Fi 2,4 GHz” (jak na canvasie) i domyślnie zaznacza najsilniejszą sieć.
+- ESP32-S3 obsługuje Wi-Fi **tylko 2,4 GHz**, więc aplikacja pokazuje podpowiedź „Obsługuje Wi-Fi 2,4 GHz” (jak na canvasie) i domyślnie zaznacza najsilniejszą sieć.
 - MTU: aplikacja prosi o 512 (Android `requestMTU`), iOS negocjuje sam (~185). Przy dłuższej liście sieci TODO Patryk: dzielenie na części.
 
 ---
@@ -177,26 +184,29 @@ interface BodyDetails {            // do kalibracji czujników; aplikacja przeli
 interface Device {
   id: UUID;
   name: string;                    // „Sleep Nest Mattress #402”
-  serial: string;
+  hardwareId: string;              // device_id z IOTcontracts.md, np. "MATTRESS_ESP32_7CDFA1B2C3D4"
   firmwareVersion: string | null;
   connection: 'online' | 'offline';
   lastSeenAt: ISODateTime | null;  // „Ostatnia synchronizacja 06:47”, „Offline od 02:14”
   wifi: { ssid: string; signal: 'strong' | 'medium' | 'weak' } | null;
-  sensors: SensorStatus[];         // TODO Patryk: lista czujników
+  sensors: SensorStatus[];         // z system.errors w telemetrii
   lastVibrationTest: { at: ISODateTime; ok: boolean } | null; // „Ostatni test: 07:41”
 }
 
 interface SensorStatus {
-  kind: string;                    // TODO Patryk
+  kind: 'radar' | 'pressure' | 'environment'; // MR60BHA2, 4× FSR-406, BME280
   ok: boolean;
-  issue: 'disconnected' | 'calibration_needed' | null;
+  issue: 'not_responding'          // RADAR_UART_TIMEOUT, BME280_I2C_ERROR
+       | 'out_of_range'            // RADAR_TARGET_TOO_FAR: osoba > 1,5 m od radaru
+       | 'invalid_reading'         // BME280_READING_INVALID, BME280_WRONG_CHIP
+       | null;
 }
 
 interface DeviceSettings {         // zakładka Materac
-  sleepingZone: 'full' | 'left' | 'right';
+  sleepingZone: 'full' | 'left' | 'right'; // TODO Patryk: jeden silnik wibracyjny, więc strefa wibracji się nie przesuwa; strona liczy się tylko z FSR
   breathingSensitivity: 'standard' | 'high';   // Senior: jeden przełącznik „Dokładniejsze sprawdzanie oddechu”
   movementSensitivity: 'standard' | 'high';
-  statusLight: 'auto_off' | 'dim' | 'always_on';
+  statusLight: 'auto_off' | 'dim' | 'always_on'; // TODO Patryk: na liście sprzętu nie ma diody
 }
 
 /** Polecenie dla materaca (D16). */
@@ -210,6 +220,7 @@ interface Command {
 }
 
 // ---------- Budziki ----------
+// TODO Patryk: VIBRATION_ON ma dziś tylko duration_s; siła i wzór wymagają parametrów (np. PWM) w IOTcontracts.md
 type VibrationStrength = 'gentle' | 'medium' | 'strong';
 type VibrationPattern = 'gradual_wave' | 'steady_pulse' | 'rhythmic_tap';
 
@@ -221,7 +232,7 @@ interface Alarm {
   strength: VibrationStrength;
   pattern: VibrationPattern;
   smartWakeWindowMin: 0 | 15;      // „Budź w lekkim śnie”: 15 min przed godziną
-  backupChime: boolean;            // dźwięk z materaca, jeśli wibracja nie obudzi (TODO, patrz §10)
+  backupChime: boolean;            // buzzer materaca, jeśli wibracja nie obudzi (method BUZZER w IOTcontracts.md)
   skipNext: boolean;               // „Budzik wyłączony na jutro” z Cofnij
   nextRingAt: ISODateTime | null;  // liczy backend, Home pokazuje najbliższy
 }
@@ -385,7 +396,8 @@ Pogrupowane według ekranów z canvasu. Nawigacja dolna: **Home · Alarm · Mate
 
 | Metoda | Ścieżka | Body → Odpowiedź |
 |---|---|---|
-| POST | `/devices/pair` | `{ serial, pairingToken }` → `Device`. Błędy: `pairing_token_invalid`, `device_already_paired`, `device_not_registered` |
+| POST | `/devices/pairing-code` | → `201 { pairingCode, expiresAt }` (§2.1 krok 1) |
+| GET | `/devices/pairing-code/{code}` | → `{ status: 'waiting' \| 'paired' \| 'expired', device: Device \| null }` (§2.1 krok 8). Błąd: `device_already_paired` (materac należy do innego konta) |
 | GET | `/devices` | → `Device[]` (w prototypie jeden) |
 | GET | `/devices/{id}` | → `Device` (odpytywane co ~30 s, gdy ekran jest otwarty) |
 | PATCH | `/devices/{id}` | `{ name }` → `Device` |
@@ -396,7 +408,7 @@ Pogrupowane według ekranów z canvasu. Nawigacja dolna: **Home · Alarm · Mate
 | POST | `/devices/{id}/recalibrate` | → `202 Command` |
 | GET | `/commands/{id}` | → `Command` |
 
-- Test wibracji: przycisk zmienia się w „Testuję wibrację…” na 3 s. Aplikacja odpytuje `GET /commands/{id}` co 1 s do `done`/`failed`, maks. 10 s. Przy `device_offline`: „Materac jest offline”.
+- Test wibracji: przycisk zmienia się w „Testuję wibrację…” na 3 s. Aplikacja odpytuje `GET /commands/{id}` co 1 s do `done`/`failed`, maks. 20 s (komenda czeka na najbliższą wysyłkę telemetrii, D16). Backend zamienia test na `VIBRATION_ON { duration_s: 3 }`. Przy `device_offline`: „Materac jest offline”.
 - Materac offline: `Device.connection = 'offline'`, aplikacja pokazuje kartę „Materac offline od 02:14” z „Połącz ponownie” (= przepływ §2.1) i „Pomóż mi to naprawić”.
 
 ### 4.4 Na żywo: tętno i oddech
@@ -441,10 +453,14 @@ type LiveMessage =
 
 - Home pokazuje budzik z najbliższym `nextRingAt`. Przełącznik na Home → `PATCH { skipNext: true }` + toast „Budzik wyłączony na jutro” z „Cofnij” (`PATCH { skipNext: false }`). Backend czyści `skipNext` po pominiętym dzwonieniu.
 - Tryb Senior: jeden główny budzik i przycisk „Zapisz budzik”. Standard i Wysoki kontrast: można dodać kolejne (limit: TODO backend, błąd `alarm_limit_reached`).
+- Materac trzyma **jeden** nadchodzący budzik (`SET_SMART_ALARM` z `window_start` i `wake_time`, IOTcontracts.md §10.3). Backend liczy najbliższe dzwonienie ze wszystkich `Alarm` i po każdym dzwonieniu lub zmianie wysyła następne. W oknie lekkiego snu wysyła `TRIGGER_SMART_ALARM`; bez niego materac budzi sam o `wake_time`.
+- `backupChime: true` → budzenie wibracją, a buzzer, jeśli wibracja nie obudzi (szczegóły: TODO Patryk; dziś `method` to wibracja **albo** buzzer). Wyłączenie budzenia w aplikacji → `CANCEL_SMART_ALARM`.
 - Budzik dzwoni **z materaca, także bez internetu** (D10). Backend przekazuje zmiany materacowi; jeśli materac jest offline, `Alarm` się zapisuje, a aplikacja pokazuje „Zmiana trafi do materaca, gdy wróci online”.
 - Wibracja budzika wymaga sparowanego materaca. Bez niego: `409 no_device`, a pole czasu jest nieaktywne z tekstem „Najpierw włącz budzik wibracyjny”.
 
-### 4.6 Dźwięki do zasypiania (ekran „Alarm & Bedtime Audio”)
+### 4.6 Dźwięki do zasypiania (ekran „Alarm & Bedtime Audio”) — faza 2
+
+> **Wkrótce.** Materac nie ma jeszcze głośnika (D11). Aplikacja pokazuje sekcję „Dźwięki do zasypiania” z etykietą „Wkrótce” i nieaktywnymi kontrolkami, nie woła tych endpointów, a backend ich teraz nie buduje. Kształt poniżej to szkic na fazę 2; komendy `AUDIO_*` dopisze Patryk do IOTcontracts.md razem z głośnikiem.
 
 | Metoda | Ścieżka | Body → Odpowiedź |
 |---|---|---|
@@ -474,7 +490,7 @@ type LiveMessage =
 
 **Przebieg alertu (D12, D13):**
 
-1. Materac nie wykrywa ruchu przez `inactivityThresholdHours` i zgłasza to backendowi.
+1. Materac nie wykrywa ruchu przez `inactivityThresholdHours` i zgłasza to backendowi (nowy `safety_status` w telemetrii, TODO Patryk).
 2. Backend tworzy `SafetyAlert` ze `status: 'checking'` i wysyła push `safety_check` („Wszystko w porządku?”).
 3. Użytkownik klika „Wszystko OK” → `POST /safety/alerts/{id}/ok` → backend odwołuje alert w materacu. Koniec.
 4. Brak odpowiedzi przez czas łaski (TODO backend, np. 10 min) → **materac wysyła SMS** z karty SIM do kontaktów i zgłasza to → `status: 'sms_sent'`.
@@ -497,6 +513,7 @@ type LiveMessage =
 | GET | `/health/summary?days=30` | → `HealthSummary` |
 
 - Karta oddechu to jedyny element w bursztynie, **nigdy czerwony**. Zawsze z tekstem „To nie jest diagnoza. Jeśli to się powtarza, porozmawiaj z lekarzem.” (D14).
+- Noc otwiera i zamyka backend automatycznie z obecności zgłaszanej przez materac (D2). Krótkie fałszywe noce (np. ktoś usiadł na łóżku) backend odrzuca i aplikacja ich nie widzi (próg: TODO backend).
 - Po nocy `status` przechodzi `recording` → `processing` → `completed`. Home odpytuje `GET /sessions/latest` co ~10 s, dopóki `processing`.
 
 ### 4.9 Raport PDF (Profil)
@@ -512,7 +529,7 @@ Aplikacja zapisuje plik (`expo-file-system`) i otwiera arkusz udostępniania (`e
 | Ekran | Wywołania |
 |---|---|
 | Home | `/sessions/latest`, `/alarms`, `/devices`, `/safety/settings`, `/safety/contacts`, `/safety/alerts/active` (równolegle); karta „teraz” z WS, jeśli `/sessions/current` nagrywa |
-| Alarm | `/alarms`, `/audio/settings`, `/audio/sounds`, `/audio/playback` |
+| Alarm | `/alarms` (sekcja dźwięków: „Wkrótce”, bez wywołań) |
 | Materac | `/devices/{id}`, `/devices/{id}/settings`, `/alarms` |
 | Profil | `/me`, `/safety/contacts`, `/health/summary` |
 
@@ -551,7 +568,7 @@ Backend wysyła przez Expo Push API na token z `PUT /me/push-token`. Treść pus
   "stages": { "awakeMin": 28, "remMin": 111, "lightMin": 231, "deepMin": 92 },
   "heartRate": { "avgBpm": 62, "minBpm": 54, "maxBpm": 71, "usualRange": { "lowBpm": 52, "highBpm": 72 }, "status": "in_range" },
   "breathing": { "monitoredFrom": "2026-12-07T23:10:00+01:00", "monitoredTo": "2026-12-08T06:45:00+01:00", "possiblePauses": 2, "longestPauseSec": 14, "longestPauseAt": "2026-12-08T03:22:00+01:00" },
-  "audio": { "stoppedAt": "2026-12-07T23:18:00+01:00", "stopReason": "fell_asleep" },
+  "audio": null,
   "dataQuality": { "coveragePct": 97, "warnings": [] }
 }
 ```
@@ -642,24 +659,30 @@ Każdy błąd ma ten sam kształt:
 - Logowanie kodem SMS (Senior) i reset hasła (D4).
 - Ręczne wpisy nocy, tagi kontekstu, ekran Trends z v1.
 - Ręczny start i stop nocy (D2).
+- Dźwięki do zasypiania (D11): faza 2, gdy materac dostanie głośnik.
 - Kilka osób na materacu (D3).
 
 ---
 
 ## 10. TODO dla reszty zespołu
 
-**Patryk (materac):**
-1. Dokładny model ESP32 i modułu GSM/LTE (SIM) oraz czy SIM ma też dane mobilne, czy tylko SMS.
-2. Czy materac mierzy **tętno i oddech** i jak często (od tego zależy „na żywo” i wykrywanie przerw w oddychaniu).
-3. Lista czujników (`SensorStatus.kind`), silniczki wibracyjne (ile, gdzie, strefa ramion), głośnik i skąd biorą się pliki dźwięków (karta SD? pamięć flash?).
-4. UUID usługi i charakterystyk BLE; kiedy materac nadaje BLE po konfiguracji (przycisk?).
-5. Design ma dwa różne „zapasowe dźwięki” budzika: dzwonek z materaca (ekran Alarm) i dźwięk z telefonu (ekran Materac). Na razie kontrakt ma tylko `backupChime` z materaca. Decyzja: Kacper + Patryk.
+**Patryk (materac)** — dopisać do IOTcontracts.md:
+1. **Moduł SIM** (model, SMS przez AT) i komendy: `SEND_TEST_SMS`, `CANCEL_SAFETY_ALERT`, konfiguracja kontaktów i progu bezruchu, nowy `safety_status` dla bezruchu, zdarzenia „SMS wysłany / nie wysłany” (§4.7).
+2. **Siła i wzór wibracji** (`gentle/medium/strong`, `gradual_wave/steady_pulse/rhythmic_tap`) jako parametry `VIBRATION_ON` i `SET_SMART_ALARM`; budzenie wibracją z buzzerem jako zapasem (§4.5).
+3. **Kalibracja** z danych ciała i przycisk „Rekalibruj”: czy potrzebna komenda (§4.3).
+4. **Dioda statusu** i **strona łóżka** (jeden silnik wibracyjny) — czy zostają w designie (§3 `DeviceSettings`).
+5. UUID usługi i charakterystyk BLE; jak wejść w tryb konfiguracji bez przycisku (§2.1, §2.2).
+6. §9.1 IOTcontracts.md: sesję otwiera teraz **backend automatycznie** (D2), nie przycisk w aplikacji.
+7. Faza 2: głośnik i komendy `AUDIO_*` (§4.6).
 
 **Mikołaj, Wiktor (backend):**
 1. Definicja `score`, progów `verdict`, „zwykłego zakresu” tętna (ile nocy potrzeba) i wykrywania przerw w oddychaniu.
 2. Czas łaski przed SMS-em (§4.7 krok 4) i próg `device_offline` dla push.
 3. Limit budzików na konto.
 4. Serwer i domena na prezentację, czas życia tokenów.
+5. Progi automatycznego startu i końca nocy z `pressure.is_present` (D2).
+6. Czy próbka oddechu co 5 s wystarczy do wykrywania przerw w oddychaniu (~10 s), czy potrzebne są gęstsze dane z radaru (`getHeartBreathPhases`) — do uzgodnienia z Patrykiem.
+7. Czas ważności `pairingCode` (§2.1).
 
 ---
 
@@ -669,3 +692,14 @@ Każdy błąd ma ten sam kształt:
 - Przerwy w oddychaniu i wynik snu to szacunek z czujników materaca, **nie diagnoza medyczna**.
 - Alert rodzinny zależy od zasięgu GSM w sypialni i od zasilania materaca.
 - Jedna osoba na materacu.
+
+---
+
+## 12. Odpowiedzi na pytania z IOTcontracts.md §14 (do aplikacji)
+
+| # | Pytanie | Odpowiedź |
+|---|---|---|
+| 9 | BLE czy Wi-Fi SoftAP? | **BLE** (D17). Aplikacja i tak jest w dev buildzie Expo. |
+| 10 | Czy aplikacja pokazuje `safety_status`? | **Nie wprost.** Aplikacja pokazuje tętno względem „Twojego zwykłego zakresu” (`heartRateStatus`, bursztyn, nigdy czerwony) i neutralne zdania: „Wyżej niż zwykle. Może się uspokoić, gdy odpoczniesz.” Brak sygnału to „Brak odczytu (np. przy ruchu)”, nigdy „brak tętna”. |
+| 11 | Czy proponować start sesji, gdy materac wykryje obecność? | **Nie, backend startuje noc sam** (D2). Bez przycisku i bez pytania. |
+| 12 | Maks. czas budzenia, metody, wyłączanie | Metoda: wibracja, buzzer jako zapas (`backupChime`). Wyłączenie z aplikacji (`CANCEL_SMART_ALARM`). Maksymalny czas budzenia: TODO Patryk + Kacper. |
